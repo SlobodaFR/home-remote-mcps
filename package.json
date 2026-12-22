@@ -42,7 +42,6 @@
   },
   "allowScripts": {
     "better-sqlite3": true,
-    "esbuild": true,
     "@nestjs/core": false,
     "@scarf/scarf": false,
     "fsevents": false,
