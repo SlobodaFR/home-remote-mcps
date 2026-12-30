@@ -143,7 +143,10 @@ async def with_cookies(
                 # DEBUG (enabled in main.py).
                 notes = "; ".join(getattr(err, "__notes__", None) or [])
                 detail = f"{err} ({notes})" if notes else str(err)
-                _LOGGER.error("Cookidoo call failed: %s", detail, exc_info=err)
+                if logging.getLogger("cookidoo_api").isEnabledFor(logging.DEBUG):
+                    _LOGGER.error("Cookidoo call failed: %s", detail, exc_info=err)
+                else:
+                    _LOGGER.error("Cookidoo call failed: %s", type(err).__name__)
                 raise HTTPException(
                     status_code=502, detail=f"Cookidoo injoignable: {detail}"
                 ) from err

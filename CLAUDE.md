@@ -165,7 +165,9 @@ only the guard + route need to change; gateways and tool handlers are untouched.
   persist, same pattern as Garmin's `refreshedTokensJson`. `cookidoo-connector/requirements.txt`
   currently pins `cookidoo-api` to a fork commit, not a PyPI release, to get recipe creation
   (`create_custom_recipe`/`update_custom_recipe`, miaucl/cookidoo-api#238) ahead of that PR
-  merging upstream — re-pin to a released version once it ships.
+  merging upstream — re-pin to a released version once it ships. The image is also run by home-auth:
+  `/login` errors carry `code: "invalid_credentials" | "unavailable"` (only the first means a wrong
+  password), and `COOKIDOO_LOG_LEVEL=INFO` (default `DEBUG`) keeps upstream content out of the logs.
 - **Instagram** (`domain/instagram/instagram-connector.ts`): official Meta Graph API, secured by a
   long-lived Facebook Page access token passed as an `access_token` query param — no sidecar,
   same "no login/MFA dance, one `request` primitive" shape as Home Assistant/personal-health.
