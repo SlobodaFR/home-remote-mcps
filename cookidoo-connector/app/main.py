@@ -1,4 +1,5 @@
 import logging
+import os
 from typing import Any
 
 from fastapi import Depends, FastAPI
@@ -12,10 +13,15 @@ from .security import require_internal_secret
 # Cookidoo) at DEBUG - which is silent by default, so every failure looked
 # like a generic "request exception" with no way to diagnose it. Root
 # logger stays at INFO; only cookidoo_api's own logger goes to DEBUG.
+# That DEBUG output holds whole Cookidoo responses: a deployment that must not
+# keep them sets COOKIDOO_LOG_LEVEL=INFO, which also strips the upstream detail
+# from data.py's error lines.
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
 )
-logging.getLogger("cookidoo_api").setLevel(logging.DEBUG)
+logging.getLogger("cookidoo_api").setLevel(
+    os.environ.get("COOKIDOO_LOG_LEVEL") or "DEBUG"
+)
 
 app = FastAPI(title="cookidoo-connector", docs_url=None, redoc_url=None)
 

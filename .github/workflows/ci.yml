@@ -76,6 +76,10 @@ jobs:
         run: COOKIDOO_CONNECTOR_SECRET=ci python -c "import app.main"
         working-directory: cookidoo-connector
 
+      - name: Run tests
+        run: COOKIDOO_CONNECTOR_SECRET=ci python -m unittest discover -s tests
+        working-directory: cookidoo-connector
+
   markitdown-connector-check:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
 
