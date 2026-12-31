@@ -128,6 +128,9 @@ async def with_cookies(
             try:
                 result = await call(cookidoo)
             except CookidooAuthException as err:
+                # One short line: the library's own DEBUG lines for this 401
+                # are dropped by main.py, and nothing of the response is kept.
+                _LOGGER.warning("Cookidoo session refused")
                 raise HTTPException(
                     status_code=401, detail=f"Session Cookidoo expiree: {err}"
                 ) from err

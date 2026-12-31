@@ -3,6 +3,7 @@ import * as z from 'zod/v4';
 import {
   CookidooDataGateway,
   CookidooNotConnectedError,
+  CookidooSessionExpiredError,
 } from '../../application/mcp/cookidoo-data-gateway';
 
 interface ToolParam {
@@ -435,7 +436,10 @@ export function registerCookidooTools(
           );
           return asJsonContent(data);
         } catch (error) {
-          if (error instanceof CookidooNotConnectedError) {
+          if (
+            error instanceof CookidooNotConnectedError ||
+            error instanceof CookidooSessionExpiredError
+          ) {
             return {
               content: [{ type: 'text' as const, text: error.message }],
               isError: true,

@@ -90,8 +90,8 @@ interface Message {
 }
 
 const STATUS_LABEL: Record<Credential['status'], string> = {
-  ok: 'Connecte',
-  failed: 'Echec',
+  ok: 'Connecté',
+  failed: 'À reconnecter',
   pending_mfa: 'En attente',
 };
 

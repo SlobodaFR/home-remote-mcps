@@ -5,8 +5,12 @@ import {
   CookidooDataResult,
   CookidooLocalization,
   CookidooLoginResult,
+  CookidooSessionRefusedError,
 } from '../../domain/cookidoo/cookidoo-connector';
 import { upstreamErrorMessage } from '../shared/upstream-error';
+
+/** Calls of one user wait for each other: a stuck one must not hold the others for long. */
+const CALL_TIMEOUT_MS = 120_000;
 
 interface SidecarErrorBody {
   detail?: string;
@@ -70,12 +74,11 @@ export class HttpCookidooConnector extends CookidooConnector {
     method: string,
     params: Record<string, unknown>,
   ): Promise<CookidooDataResult<T>> {
-    return this.post<CookidooDataResult<T>>('/call', {
-      cookiesJson,
-      localization,
-      method,
-      params,
-    });
+    return this.post<CookidooDataResult<T>>(
+      '/call',
+      { cookiesJson, localization, method, params },
+      true,
+    );
   }
 
   private async get<T>(path: string): Promise<T> {
@@ -85,7 +88,11 @@ export class HttpCookidooConnector extends CookidooConnector {
     return this.parseResponse<T>(response);
   }
 
-  private async post<T>(path: string, body: unknown): Promise<T> {
+  private async post<T>(
+    path: string,
+    body: unknown,
+    sessionRefusalOn401 = false,
+  ): Promise<T> {
     const response = await fetch(new URL(path, this.baseUrl), {
       method: 'POST',
       headers: {
@@ -93,11 +100,18 @@ export class HttpCookidooConnector extends CookidooConnector {
         'X-Internal-Secret': this.sharedSecret,
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
     });
-    return this.parseResponse<T>(response);
+    return this.parseResponse<T>(response, sessionRefusalOn401);
   }
 
-  private async parseResponse<T>(response: Response): Promise<T> {
+  private async parseResponse<T>(
+    response: Response,
+    sessionRefusalOn401 = false,
+  ): Promise<T> {
+    if (sessionRefusalOn401 && response.status === 401) {
+      throw new CookidooSessionRefusedError();
+    }
     if (!response.ok) {
       const errorBody = (await response
         .json()
