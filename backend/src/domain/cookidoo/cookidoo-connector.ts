@@ -25,6 +25,18 @@ export interface CookidooDataResult<T> {
 }
 
 /**
+ * The sidecar answered 401 on a data call: Cookidoo refused the stored
+ * session. It can also mean a wrong internal secret, so callers confirm
+ * with `checkSession` before treating the session as dead.
+ */
+export class CookidooSessionRefusedError extends Error {
+  constructor() {
+    super('Cookidoo a refusé cet appel (401).');
+    this.name = 'CookidooSessionRefusedError';
+  }
+}
+
+/**
  * Port (driven side) implemented by the infrastructure layer. Talks to the
  * cookidoo-connector Python sidecar, which owns the actual Cookidoo login
  * (username/password OAuth2 dance) and session-cookie handling via the

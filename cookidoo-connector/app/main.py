@@ -23,6 +23,36 @@ logging.getLogger("cookidoo_api").setLevel(
     os.environ.get("COOKIDOO_LOG_LEVEL") or "DEBUG"
 )
 
+_REFUSED_SESSION_FORMATS = (
+    "Exception: Cannot parse request response:\n %s",
+    "Exception: Cannot %s: %s",
+)
+
+
+class _DropSessionRefusedLines(logging.Filter):
+    """Drops the library's DEBUG lines about a 401 (the refused session).
+
+    data.py logs one short warning for it instead: the library's own lines
+    carry a full Python traceback and the response body. Matches on the
+    format and args, not the rendered text; the two "Exception" formats only
+    exist in the library's 401 branch. Other errors keep their DEBUG detail.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.levelno != logging.DEBUG:
+            return True
+        if record.msg in _REFUSED_SESSION_FORMATS:
+            return False
+        if record.msg == "Response from %s [%s]: %s":
+            args = record.args
+            return not (isinstance(args, tuple) and len(args) > 1 and args[1] == 401)
+        return True
+
+
+# A parent logger's filters do not apply to its children's records, so the
+# filter sits on the logger that emits them.
+logging.getLogger("cookidoo_api.cookidoo").addFilter(_DropSessionRefusedLines())
+
 app = FastAPI(title="cookidoo-connector", docs_url=None, redoc_url=None)
 
 

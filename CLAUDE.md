@@ -168,6 +168,11 @@ only the guard + route need to change; gateways and tool handlers are untouched.
   merging upstream — re-pin to a released version once it ships. The image is also run by home-auth:
   `/login` errors carry `code: "invalid_credentials" | "unavailable"` (only the first means a wrong
   password), and `COOKIDOO_LOG_LEVEL=INFO` (default `DEBUG`) keeps upstream content out of the logs.
+  `CookidooDataGateway` runs one call at a time per user (the credential is read inside that turn,
+  so the next call starts from the renewed cookies). A 401 on `/call` becomes
+  `CookidooSessionRefusedError`; if `checkSession` confirms the session is dead, the credential is
+  marked `failed` (UI: « À reconnecter ») and later calls stop reaching Cookidoo. The sidecar logs a
+  refused session as one short warning, without the library's DEBUG trace.
 - **Instagram** (`domain/instagram/instagram-connector.ts`): official Meta Graph API, secured by a
   long-lived Facebook Page access token passed as an `access_token` query param — no sidecar,
   same "no login/MFA dance, one `request` primitive" shape as Home Assistant/personal-health.
